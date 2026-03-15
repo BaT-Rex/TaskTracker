@@ -1,0 +1,142 @@
+<%- include('partials/header', { pageTitle: 'Daily' }) %>
+
+<!-- Page Header -->
+<div style="margin-bottom: 24px;">
+  <div class="section-label">Time Horizon</div>
+  <h1 style="font-family: 'Space Mono', monospace; font-size: 28px; font-weight: 700; color: #e8e8e8; margin: 0;">
+    DAILY
+  </h1>
+
+  <!-- Day navigation -->
+  <div style="display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap;">
+    <a href="/daily?date=<%= prevDayDate %>" class="nav-btn">← Prev</a>
+
+    <div style="flex: 1; min-width: 180px;">
+      <div style="font-size: 15px; font-weight: 600; color: #ccc; letter-spacing: 0.02em;"><%= dayLabel %></div>
+      <% if (isToday) { %>
+        <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #39FF14; margin-top: 2px; letter-spacing: 0.1em;">▶ TODAY</div>
+      <% } else if (isPastDay) { %>
+        <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #555; margin-top: 2px; letter-spacing: 0.1em;">◀ PAST DAY (read-only)</div>
+      <% } %>
+    </div>
+
+    <% if (canGoForward) { %>
+      <a href="/daily?date=<%= nextDayDate %>" class="nav-btn">Next →</a>
+    <% } else { %>
+      <a href="#" class="nav-btn disabled">Next →</a>
+    <% } %>
+
+    <% if (!isToday) { %>
+      <a href="/daily" class="nav-btn" style="border-color: #39FF1444; color: #39FF14;">Today</a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Stats Grid -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px;">
+
+  <!-- Day Time Progress -->
+  <div class="stat-card">
+    <div class="section-label">Day Progress</div>
+    <div style="font-family: 'Space Mono', monospace; font-size: 32px; font-weight: 700;" class="neon-text" id="day-time-pct"><%= dayProgressPercent %>%</div>
+    <div style="margin-top: 10px;">
+      <div class="progress-track" style="height: 8px;">
+        <div class="progress-fill" id="day-time-fill" style="width: <%= dayProgressPercent %>%;"></div>
+      </div>
+    </div>
+    <div style="margin-top: 8px; font-size: 13px; color: #555;" id="day-time-label">
+      <% if (isToday) { %>Time elapsed today<% } else if (isPastDay) { %>Past day<% } else { %>Future day<% } %>
+    </div>
+  </div>
+
+  <!-- Task Progress -->
+  <div class="stat-card">
+    <div class="section-label">Task Progress</div>
+    <div style="font-family: 'Space Mono', monospace; font-size: 32px; font-weight: 700;" class="neon-text" id="task-progress-pct"><%= taskProgressPercent %>%</div>
+    <div style="margin-top: 10px;">
+      <div class="progress-track" style="height: 8px;">
+        <div class="progress-fill" id="task-progress-fill" style="width: <%= taskProgressPercent %>%;"></div>
+      </div>
+    </div>
+    <div style="margin-top: 8px; font-size: 13px; color: #555;" id="task-count-label"><%= completedCount %>/<%= totalCount %> tasks</div>
+  </div>
+
+</div>
+
+<!-- Task List Header -->
+<div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+  <div>
+    <div class="section-label">Goals</div>
+    <h2 style="font-size: 18px; font-weight: 700; color: #e8e8e8; margin: 0; letter-spacing: 0.04em;">Daily Tasks</h2>
+  </div>
+  <% if (isToday) { %>
+    <button id="show-add-form" class="neon-glow-btn" style="padding: 8px 18px; border-radius: 6px; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer;">
+      + ADD
+    </button>
+  <% } %>
+</div>
+
+<!-- Add Task Form -->
+<% if (isToday) { %>
+  <div id="add-task-form" class="hidden" style="margin-bottom: 16px;">
+    <form action="/tasks/daily" method="POST" style="display: flex; gap: 10px;">
+      <input type="text" name="name" class="neon-input" placeholder="Enter task name…" required />
+      <button type="submit" class="neon-fill-btn" style="padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-size: 15px; white-space: nowrap;">
+        Save
+      </button>
+    </form>
+  </div>
+<% } %>
+
+<!-- Task Items -->
+<% if (dailyTasks.length === 0) { %>
+  <div style="text-align: center; padding: 48px 0; color: #333;">
+    <div style="font-size: 36px; margin-bottom: 12px;">◉</div>
+    <div style="font-family: 'Space Mono', monospace; font-size: 13px;">No daily tasks yet.</div>
+    <div style="font-size: 13px; color: #2a2a2a; margin-top: 4px;">Add one above to get started.</div>
+  </div>
+<% } %>
+
+<div id="task-list">
+  <% dailyTasks.forEach(task => { %>
+    <div class="task-row <%= task.completed ? 'completed-row' : '' %>">
+      <input
+        type="checkbox"
+        class="task-checkbox"
+        data-task-id="<%= task._id %>"
+        data-category="daily"
+        data-date="<%= dayStartStr %>"
+        <%= task.completed ? 'checked' : '' %>
+        <%= isPastDay ? 'disabled' : '' %>
+      />
+      <span class="task-label"><%= task.name %></span>
+      <% if (isToday) { %>
+        <form action="/tasks/delete/<%= task._id %>" method="POST" style="margin: 0;">
+          <input type="hidden" name="redirect" value="/daily" />
+          <button type="submit" class="delete-btn" title="Delete task" onclick="return confirm('Delete this task?')">✕</button>
+        </form>
+      <% } %>
+    </div>
+  <% }) %>
+</div>
+
+<!-- Live clock updater for today's time progress -->
+<% if (isToday) { %>
+<script>
+  function updateDayClock() {
+    const now = new Date();
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    const msDay = 24 * 60 * 60 * 1000;
+    const pct = Math.min(Math.round(((now - start) / msDay) * 100), 100);
+    const fill = document.getElementById('day-time-fill');
+    const label = document.getElementById('day-time-pct');
+    if (fill) fill.style.width = pct + '%';
+    if (label) label.textContent = pct + '%';
+  }
+  // Update every minute
+  setInterval(updateDayClock, 60000);
+</script>
+<% } %>
+
+<%- include('partials/footer') %>

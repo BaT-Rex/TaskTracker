@@ -1,0 +1,93 @@
+<%- include('partials/header', { pageTitle: 'Semester' }) %>
+
+<!-- Page Header -->
+<div style="margin-bottom: 32px;">
+  <div class="section-label">Time Horizon</div>
+  <h1 style="font-family: 'Space Mono', monospace; font-size: 28px; font-weight: 700; color: #e8e8e8; margin: 0;">
+    SEMESTER
+  </h1>
+  <div style="margin-top: 6px; font-size: 14px; color: #555; font-family: 'Space Mono', monospace;">
+    <%= semesterStartFormatted %> → <%= semesterEndFormatted %>
+  </div>
+</div>
+
+<!-- Stats Grid -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px;">
+
+  <!-- Semester Time Progress -->
+  <div class="stat-card">
+    <div class="section-label">Semester Progress</div>
+    <div style="font-family: 'Space Mono', monospace; font-size: 32px; font-weight: 700;" class="neon-text"><%= dayProgressPercent %>%</div>
+    <div style="margin-top: 10px;">
+      <div class="progress-track" style="height: 8px;">
+        <div class="progress-fill" style="width: <%= dayProgressPercent %>%;"></div>
+      </div>
+    </div>
+    <div style="margin-top: 8px; font-size: 13px; color: #555;">Days elapsed</div>
+  </div>
+
+  <!-- Task Progress -->
+  <div class="stat-card">
+    <div class="section-label">Task Progress</div>
+    <div style="font-family: 'Space Mono', monospace; font-size: 32px; font-weight: 700;" class="neon-text" id="task-progress-pct"><%= taskProgressPercent %>%</div>
+    <div style="margin-top: 10px;">
+      <div class="progress-track" style="height: 8px;">
+        <div class="progress-fill" id="task-progress-fill" style="width: <%= taskProgressPercent %>%;"></div>
+      </div>
+    </div>
+    <div style="margin-top: 8px; font-size: 13px; color: #555;" id="task-count-label"><%= completedTasksCount %>/<%= totalTasksCount %> tasks</div>
+  </div>
+
+</div>
+
+<!-- Task List -->
+<div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+  <div>
+    <div class="section-label">Goals</div>
+    <h2 style="font-size: 18px; font-weight: 700; color: #e8e8e8; margin: 0; letter-spacing: 0.04em;">Semester Tasks</h2>
+  </div>
+  <button id="show-add-form" class="neon-glow-btn" style="padding: 8px 18px; border-radius: 6px; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer;">
+    + ADD
+  </button>
+</div>
+
+<!-- Add Task Form (hidden by default) -->
+<div id="add-task-form" class="hidden" style="margin-bottom: 16px;">
+  <form action="/tasks/semester" method="POST" style="display: flex; gap: 10px;">
+    <input type="text" name="name" class="neon-input" placeholder="Enter task name…" required autofocus />
+    <button type="submit" class="neon-fill-btn" style="padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-size: 15px; white-space: nowrap;">
+      Save
+    </button>
+  </form>
+</div>
+
+<!-- Task Items -->
+<% if (semesterTasks.length === 0) { %>
+  <div style="text-align: center; padding: 48px 0; color: #333;">
+    <div style="font-size: 36px; margin-bottom: 12px;">◈</div>
+    <div style="font-family: 'Space Mono', monospace; font-size: 13px;">No semester tasks yet.</div>
+    <div style="font-size: 13px; color: #2a2a2a; margin-top: 4px;">Add one above to get started.</div>
+  </div>
+<% } %>
+
+<div id="task-list">
+  <% semesterTasks.forEach(task => { %>
+    <div class="task-row <%= task.completed ? 'completed-row' : '' %>">
+      <input
+        type="checkbox"
+        class="task-checkbox"
+        data-task-id="<%= task._id %>"
+        data-category="semester"
+        data-date="2000-01-01"
+        <%= task.completed ? 'checked' : '' %>
+      />
+      <span class="task-label"><%= task.name %></span>
+      <form action="/tasks/delete/<%= task._id %>" method="POST" style="margin: 0;">
+        <input type="hidden" name="redirect" value="/" />
+        <button type="submit" class="delete-btn" title="Delete task" onclick="return confirm('Delete this task?')">✕</button>
+      </form>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>

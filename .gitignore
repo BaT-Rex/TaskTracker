@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contains your passwords!)
+.env
+
+# Local data backup (only for local machine)
+data/
+
+# Windows junk files
+Thumbs.db
+desktop.ini
+
+# VS Code settings
+.vscode/

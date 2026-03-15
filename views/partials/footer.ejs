@@ -1,0 +1,79 @@
+</main>
+
+<script>
+  // ── Toast helper ──────────────────────────────────────────────
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  // ── Checkbox toggle (all pages) ───────────────────────────────
+  document.querySelectorAll('.task-checkbox[data-task-id]').forEach(cb => {
+    cb.addEventListener('change', async function () {
+      const taskId = this.dataset.taskId;
+      const category = this.dataset.category;
+      const date = this.dataset.date;
+      const row = this.closest('.task-row');
+
+      try {
+        const res = await fetch('/api/completions/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ taskId, category, date })
+        });
+
+        if (!res.ok) throw new Error('Request failed');
+
+        const data = await res.json();
+        const completed = data.completed;
+
+        // Update row style
+        if (row) row.classList.toggle('completed-row', completed);
+
+        // Update progress bar
+        updateProgress();
+
+        showToast(completed ? '✓ Task completed' : '○ Task unchecked');
+      } catch (err) {
+        console.error('Toggle error:', err);
+        // Revert checkbox on error
+        this.checked = !this.checked;
+        showToast('⚠ Error saving – try again');
+      }
+    });
+  });
+
+  // ── Live progress update ──────────────────────────────────────
+  function updateProgress() {
+    const checkboxes = document.querySelectorAll('.task-checkbox[data-task-id]');
+    const total = checkboxes.length;
+    if (total === 0) return;
+
+    const completed = Array.from(checkboxes).filter(cb => cb.checked).length;
+    const pct = Math.round((completed / total) * 100);
+
+    const fill = document.getElementById('task-progress-fill');
+    const pctLabel = document.getElementById('task-progress-pct');
+    const countLabel = document.getElementById('task-count-label');
+
+    if (fill) fill.style.width = pct + '%';
+    if (pctLabel) pctLabel.textContent = pct + '%';
+    if (countLabel) countLabel.textContent = completed + '/' + total + ' tasks';
+  }
+
+  // ── Add task form: inline toggle ──────────────────────────────
+  const addBtn = document.getElementById('show-add-form');
+  const addForm = document.getElementById('add-task-form');
+  if (addBtn && addForm) {
+    addBtn.addEventListener('click', () => {
+      addForm.classList.toggle('hidden');
+      if (!addForm.classList.contains('hidden')) {
+        addForm.querySelector('input[name="name"]')?.focus();
+      }
+    });
+  }
+</script>
+</body>
+</html>

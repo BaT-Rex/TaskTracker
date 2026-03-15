@@ -1,0 +1,12 @@
+<%- include('partials/header', { pageTitle: 'Error' }) %>
+
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center;">
+  <div style="font-family: 'Space Mono', monospace; font-size: 64px; font-weight: 700; color: #1a1a1a; margin-bottom: 16px;">ERR</div>
+  <div class="neon-text" style="font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; margin-bottom: 12px;">SOMETHING WENT WRONG</div>
+  <div style="color: #555; font-size: 15px; max-width: 400px; margin-bottom: 32px;"><%= message || 'An unexpected error occurred.' %></div>
+  <a href="/" class="neon-glow-btn" style="padding: 12px 28px; border-radius: 6px; text-decoration: none; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.1em;">
+    ← RETURN HOME
+  </a>
+</div>
+
+<%- include('partials/footer') %>
