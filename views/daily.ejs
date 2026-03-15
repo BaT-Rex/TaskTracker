@@ -1,37 +1,36 @@
 <%- include('partials/header', { pageTitle: 'Daily' }) %>
 
-<!-- Page Header -->
-<div style="margin-bottom: 24px;">
-  <div class="section-label">Time Horizon</div>
-  <h1 style="font-family: 'Space Mono', monospace; font-size: 28px; font-weight: 700; color: #e8e8e8; margin: 0;">
-    DAILY
-  </h1>
-
-  <!-- Day navigation -->
-  <div style="display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap;">
-    <a href="/daily?date=<%= prevDayDate %>" class="nav-btn">← Prev</a>
-
-    <div style="flex: 1; min-width: 180px;">
-      <div style="font-size: 15px; font-weight: 600; color: #ccc; letter-spacing: 0.02em;"><%= dayLabel %></div>
-      <% if (isToday) { %>
-        <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #39FF14; margin-top: 2px; letter-spacing: 0.1em;">▶ TODAY</div>
-      <% } else if (isPastDay) { %>
-        <div style="font-family: 'Space Mono', monospace; font-size: 10px; color: #555; margin-top: 2px; letter-spacing: 0.1em;">◀ PAST DAY (read-only)</div>
+<!-- Hero Image Section -->
+<div style="position:relative; width:calc(100% + 64px); margin:-32px -32px 32px -32px; height:220px; overflow:hidden;">
+  <img src="/images/aottheme.jpg"
+    style="width:100%; height:100%; object-fit:cover; object-position:center top; display:block;" />
+  <div style="position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(10,10,10,0.75));"></div>
+  <div style="position:absolute; inset:0; padding:24px 32px; display:flex; flex-direction:column; justify-content:flex-end;">
+    <div class="section-label" style="color:#39FF1499;">Shinzo Sasageyo</div>
+    <h1 style="font-family:'Space Mono',monospace; font-size:28px; font-weight:700; color:#fff; margin:0 0 8px 0; text-shadow:0 0 20px #39FF1444;">
+      DAILY
+    </h1>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <a href="/daily?date=<%= prevDayDate %>" class="nav-btn">← Prev</a>
+      <div style="flex:1; min-width:150px;">
+        <div style="font-size:13px; font-weight:600; color:#ddd;"><%= dayLabel %></div>
+        <% if (isToday) { %>
+          <div style="font-family:'Space Mono',monospace; font-size:10px; color:#39FF14; margin-top:2px; letter-spacing:0.1em;">▶ TODAY</div>
+        <% } else if (isPastDay) { %>
+          <div style="font-family:'Space Mono',monospace; font-size:10px; color:#888; margin-top:2px; letter-spacing:0.1em;">◀ PAST DAY (read-only)</div>
+        <% } %>
+      </div>
+      <% if (canGoForward) { %>
+        <a href="/daily?date=<%= nextDayDate %>" class="nav-btn">Next →</a>
+      <% } else { %>
+        <a href="#" class="nav-btn disabled">Next →</a>
+      <% } %>
+      <% if (!isToday) { %>
+        <a href="/daily" class="nav-btn" style="border-color:#39FF1444; color:#39FF14;">Today</a>
       <% } %>
     </div>
-
-    <% if (canGoForward) { %>
-      <a href="/daily?date=<%= nextDayDate %>" class="nav-btn">Next →</a>
-    <% } else { %>
-      <a href="#" class="nav-btn disabled">Next →</a>
-    <% } %>
-
-    <% if (!isToday) { %>
-      <a href="/daily" class="nav-btn" style="border-color: #39FF1444; color: #39FF14;">Today</a>
-    <% } %>
   </div>
 </div>
-
 <!-- Stats Grid -->
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px;">
 
